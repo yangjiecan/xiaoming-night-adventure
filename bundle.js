@@ -464,9 +464,11 @@ const colorBay = require('./color-bay');
 const starRoute = require('./star-route');
 const lampToggle = require('./lamp-toggle');
 const beadDrop = require('./bead-drop');
+const lightBend = require('./light-bend');
+const cupChase = require('./cup-chase');
 const waterPour = require('./water-pour');
 const mailrail = require('./mailrail');
-const TYPES=['mirror','gates','packing','layers','commands','links','push','mailrail','pour','printmask','glide','framephoto','domino','ringtower','ribboncut','shadowstage','moonferry','paperfold','seedsow','windowslide','moonmagnet','geartrain','bubblemerge','peghop','shellsieve','cakeflip','flowerbeds','colorbay','starroute','lamptoggle','beaddrop'];
+const TYPES=['mirror','gates','packing','layers','commands','links','push','mailrail','pour','printmask','glide','framephoto','domino','ringtower','ribboncut','shadowstage','moonferry','paperfold','seedsow','windowslide','moonmagnet','geartrain','bubblemerge','peghop','shellsieve','cakeflip','flowerbeds','colorbay','starroute','lamptoggle','beaddrop','lightbend','cupchase'];
 const VOICES={
  'fresh-mirror':'点镜子右边，补上对应的星星。',
  'fresh-gates':'点开关，让水流到小花那里。',
@@ -526,6 +528,8 @@ function initial(l){
  if (l.type === 'starroute') return starRoute.initial(l);
  if (l.type === 'lamptoggle') return lampToggle.initial(l);
  if (l.type === 'beaddrop') return beadDrop.initial(l);
+ if (l.type === 'lightbend') return lightBend.initial(l);
+ if (l.type === 'cupchase') return cupChase.initial(l);
  if (l.type === 'pour') return waterPour.initial(l);
  if (l.type === 'mailrail') return mailrail.initial(l);
 
@@ -561,6 +565,8 @@ function goal(l){
  if (l.type === 'starroute') return starRoute.goal(l);
  if (l.type === 'lamptoggle') return lampToggle.goal(l);
  if (l.type === 'beaddrop') return beadDrop.goal(l);
+ if (l.type === 'lightbend') return lightBend.goal(l);
+ if (l.type === 'cupchase') return cupChase.goal(l);
  if (l.type === 'pour') return l.capacities.length;
  if (l.type === 'mailrail') return l.letters.length;
  return l.type==='mirror'?l.sourceCells.length:l.type==='packing'?l.pieces.length:l.type==='links'?l.endpoints.length:handles(l)?1:0;}
@@ -587,6 +593,8 @@ function count(l,c){
  if (l.type === 'starroute') return starRoute.count(l,c);
  if (l.type === 'lamptoggle') return lampToggle.count(l,c);
  if (l.type === 'beaddrop') return beadDrop.count(l,c);
+ if (l.type === 'lightbend') return lightBend.count(l,c);
+ if (l.type === 'cupchase') return cupChase.count(l,c);
  if (l.type === 'pour') return waterPour.count(l,c);
  if (l.type === 'mailrail') return c.delivered;
 
@@ -671,6 +679,8 @@ function valid(l,c){
  if (l.type === 'starroute') return starRoute.valid(l,c);
  if (l.type === 'lamptoggle') return lampToggle.valid(l,c);
  if (l.type === 'beaddrop') return beadDrop.valid(l,c);
+ if (l.type === 'lightbend') return lightBend.valid(l,c);
+ if (l.type === 'cupchase') return cupChase.valid(l,c);
  if (l.type === 'pour') return waterPour.valid(l,c);
 
  if(l.type==='mirror')return record(c,['filled'])&&unique(c.filled,l.cols*l.rows)&&c.filled.length<=l.sourceCells.length&&c.filled.every(n=>l.sourceCells.some(source=>n===mirrored(l,source)));
@@ -724,6 +734,8 @@ function update(l,c,a){
  if (l.type === 'starroute') return starRoute.update(l,c,a);
  if (l.type === 'lamptoggle') return lampToggle.update(l,c,a);
  if (l.type === 'beaddrop') return beadDrop.update(l,c,a);
+ if (l.type === 'lightbend') return lightBend.update(l,c,a);
+ if (l.type === 'cupchase') return cupChase.update(l,c,a);
  if (l.type === 'pour') return waterPour.update(l,c,a);
 
  const index=a.index;
@@ -801,6 +813,8 @@ function instruction(l,c){
  if (l.type === 'starroute') return starRoute.instruction(l,c);
  if (l.type === 'lamptoggle') return lampToggle.instruction(l,c);
  if (l.type === 'beaddrop') return beadDrop.instruction(l,c);
+ if (l.type === 'lightbend') return lightBend.instruction(l,c);
+ if (l.type === 'cupchase') return cupChase.instruction(l,c);
  if (l.type === 'pour') return waterPour.instruction(c);
 
  if(l.type==='mirror')return '观察左边，在右边补上对应的星星，先补哪颗都可以。';
@@ -836,6 +850,8 @@ function layout(l,c){
  if (l.type === 'starroute') return starRoute.layout(l);
  if (l.type === 'lamptoggle') return lampToggle.layout(l);
  if (l.type === 'beaddrop') return beadDrop.layout(l);
+ if (l.type === 'lightbend') return lightBend.layout(l);
+ if (l.type === 'cupchase') return cupChase.layout(l);
  if (l.type === 'pour') return waterPour.layout(l);
  if (l.type === 'mailrail') return mailrail.layout(l);
 
@@ -1983,7 +1999,7 @@ module.exports={reach,palm,burst,cue};
 "src/scene-art.js":function(require,module,exports){
 const p=require('./paint');
 const {icon,animal}=require('./icons');
-const PALETTES=[['#c4cef4','#cce7cc'],['#c2ddec','#bfe0e4'],['#cec8ed','#e0e7f5'],['#d9e2c9','#d6e6bb'],['#ccd9ec','#edf3f5'],['#bfd1d3','#cbdcbf'],['#e3d5ca','#dce4ca'],['#cfdfdf','#dce7bd'],['#c6cbe5','#d8d9c9'],['#c5d2e2','#cedecb'],['#c6dedf','#d7e4ca'],['#edd7c9','#d9dfc7'],['#c2dfef','#d7ebea'],['#dbdcee','#d0e2d7'],['#e9d6c1','#d6ddd1'],['#dbdcee','#d0e2d7'],['#e9d6c1','#d6ddd1'],['#d4cddd','#dbcfd4'],['#d2e2ef','#d3e7db'],['#ead7d1','#e3dfc8'],['#d7e3cb','#ddd5bc'],['#e4d6d0','#dce1ce'],['#d2deeb','#dadde4'],['#e0e6c5','#dddeba'],['#d0e7ee','#c8e1e1'],['#c4dfcd','#cde4e1'],['#e2e7dc','#efe0c7'],['#efdbc7','#e2d7c2'],['#d4dfc8','#e8dfcb'],['#c9e3dc','#d5e5ec'],['#dfd8ea','#caddee'],['#dad8ea','#e7dfc5'],['#e9dcc8','#e4d5de']];
+const PALETTES=[['#c4cef4','#cce7cc'],['#c2ddec','#bfe0e4'],['#cec8ed','#e0e7f5'],['#d9e2c9','#d6e6bb'],['#ccd9ec','#edf3f5'],['#bfd1d3','#cbdcbf'],['#e3d5ca','#dce4ca'],['#cfdfdf','#dce7bd'],['#c6cbe5','#d8d9c9'],['#c5d2e2','#cedecb'],['#c6dedf','#d7e4ca'],['#edd7c9','#d9dfc7'],['#c2dfef','#d7ebea'],['#dbdcee','#d0e2d7'],['#e9d6c1','#d6ddd1'],['#dbdcee','#d0e2d7'],['#e9d6c1','#d6ddd1'],['#d4cddd','#dbcfd4'],['#d2e2ef','#d3e7db'],['#ead7d1','#e3dfc8'],['#d7e3cb','#ddd5bc'],['#e4d6d0','#dce1ce'],['#d2deeb','#dadde4'],['#e0e6c5','#dddeba'],['#d0e7ee','#c8e1e1'],['#c4dfcd','#cde4e1'],['#e2e7dc','#efe0c7'],['#efdbc7','#e2d7c2'],['#d4dfc8','#e8dfcb'],['#c9e3dc','#d5e5ec'],['#dfd8ea','#caddee'],['#dad8ea','#e7dfc5'],['#e9dcc8','#e4d5de'],['#d9d9ef','#ccdedd'],['#f1e0d6','#e1d2c4']];
 function fillBackdrop(ctx,color,bounds={x:0,y:0,w:1280,h:720},fromY){
  const top=fromY==null?bounds.y:fromY;
  ctx.fillStyle=color;ctx.fillRect(bounds.x,top,bounds.w,bounds.y+bounds.h-top);
@@ -2100,6 +2116,10 @@ function backdrop(ctx,day=0,station=0,excludeIcon=null,bounds={x:0,y:0,w:1280,h:
   p.round(ctx,1215,316,51,52,6,'#bb9f83'); sceneIcon(ctx,'star',1240,342,33); sceneIcon(ctx,'leaf',352,433,37);
  }else if(day===32){
   p.round(ctx,1209,374,65,7,3,'#a4a9bc'); sceneIcon(ctx,'heart',1241,347,44); sceneIcon(ctx,'leaf',352,429,35);
+ }else if(day===33){
+  p.round(ctx,1215,316,51,52,6,'#bb9f83'); sceneIcon(ctx,'star',1240,342,33); sceneIcon(ctx,'leaf',352,433,37);
+ }else if(day===34){
+  p.round(ctx,1209,374,65,7,3,'#a4a9bc'); sceneIcon(ctx,'moon',1241,347,44); sceneIcon(ctx,'leaf',352,429,35);
  }
  ctx.restore();
 }
@@ -4740,15 +4760,17 @@ function update(l,c,a){
  if(a.type==='reset')return c.selected!==null||c.history.length||c.sockets.some(j=>j!==null)?initial(l):c;
  const i=a.index;if(!Number.isInteger(i))return c;
  if(a.type==='plug'&&i>=0&&i<l.sources.length)return {...c,selected:c.selected===i?null:i};
- if(a.type!=='socket'||c.selected===null||i<0||i>=l.ports.length||!fits(l,c.selected,i)||c.sockets.includes(i))return c;
- const sockets=c.sockets.slice();sockets[c.selected]=i;return {selected:null,sockets,history:[...c.history,c.sockets].slice(-LIMIT)};
+ const plug=a.type==='wire'?a.plug:c.selected;
+ if(!['socket','wire'].includes(a.type)||!Number.isInteger(plug)||plug<0||plug>=l.sources.length||
+    i<0||i>=l.ports.length||!fits(l,plug,i)||c.sockets.includes(i))return c;
+ const sockets=c.sockets.slice();sockets[plug]=i;return {selected:null,sockets,history:[...c.history,c.sockets].slice(-LIMIT)};
 }
 function instruction(l,c){
  const live=power(l,c.sockets);if(count(l,c)===goal(l))return '萤灯都接通了！';
  if(c.selected!==null)return '线头选好啦。点一个能放下它的空插座。';
  if(c.sockets.some((j,i)=>j!==null&&l.sources[i]==='hub'&&!live.has('hub')))return '灯线接好却还没亮。把电池的线接到分线盒。';
  if(c.sockets.includes(l.ports.indexOf('spare')))return '空架只放线头，不会点灯。选那根线，换个插座。';
- return '先点线头，再点插座。让电池的光一路连到灯。';
+ return '把线头拖到插座，也可以点线头，再点插座。';
 }
 function layout(l){
  const hub=l.sources.length>1, two=l.sources.length>2;
@@ -4773,22 +4795,30 @@ function draw(ctx,l,c,m,ui={}){
    line(x,y,lampX-10,y,on?lit:cold,6);if(on)p.oval(ctx,lampX,y,43,43,'#fff2bc');
    p.oval(ctx,lampX,y,28,30,on?'#f9d675':'#a9b8ba');p.text(ctx,key==='moon'?'☾':'★',lampX,y,29,on?'#7d5925':'#54686a');
    p.text(ctx,NAMES[key],lampX,y+45,19,'#455b58');});
+ const drag=ui.wireDrag,active=drag?drag.plug:c.selected;
  for(const [i,j] of c.sockets.entries()){
+   if(drag&&drag.plug===i)continue;
    if(j===null)continue;const [x,y]=center(m.plugs[i]),[u,v]=center(m.ports[j]);
    line(x,y,u,v,'#fff9e8',12);line(x,y,u,v,live.has(l.sources[i])?lit:cold,7);
    if(event&&event.plug===i&&!ui.still&&event.progress<1){const t=event.progress;p.oval(ctx,x+(u-x)*t,y+(v-y)*t,9,9,'#fff6ac');}
  }
  const shape=(x,y,sq,size,fill)=>sq?p.round(ctx,x-size,y-size,2*size,2*size,3,fill):p.oval(ctx,x,y,size,size,fill);
- m.ports.forEach((r,j)=>{const [x,y]=center(r),k=l.ports[j],free=!c.sockets.includes(j),aim=free&&c.selected!==null&&fits(l,c.selected,j);
+ m.ports.forEach((r,j)=>{const [x,y]=center(r),k=l.ports[j],free=!c.sockets.includes(j),aim=free&&active!==null&&fits(l,active,j);
+   if(drag&&aim&&drag.target===j)p.oval(ctx,x,y,40,37,'#81c498');
    p.round(ctx,x-28,y-25,56,50,10,aim?'#fbe5a3':'#ece5d4',aim?'#ac7921':'#87958b');
    if(k==='spare'){shape(x-10,y,true,8,'#5f6864');shape(x+10,y,false,8,'#5f6864');p.text(ctx,'空架',x+64,y,21,'#6a6a58');}
    else shape(x,y,k==='hub',15,'#526763');
    if(!free)p.oval(ctx,x,y,6,6,'#f8ebbf');
  });
- m.plugs.forEach((r,i)=>{const [x,y]=center(r),sel=c.selected===i;
+ m.plugs.forEach((r,i)=>{const [x,y]=center(r),sel=active===i;
    if(sel)p.oval(ctx,x,y,34,34,'#f5cc70');shape(x,y,square(l,i),23,live.has(l.sources[i])?'#d6984d':'#849b99');
    p.text(ctx,'›',x,y-1,26,'#fff7e1');
  });
+ if(drag){
+   const [x,y]=center(m.plugs[drag.plug]),color=live.has(l.sources[drag.plug])?lit:cold;
+   line(x,y,drag.x,drag.y,'#fff9e8',13);line(x,y,drag.x,drag.y,color,7);
+   shape(drag.x,drag.y,square(l,drag.plug),15,color);
+ }
  if(count(l,c)===goal(l))p.text(ctx,'每盏灯都有电啦',809,539,30,'#485c40');else for(const r of m.controls)p.button(ctx,r,r.label,24);
  ctx.restore();
 }
@@ -4871,6 +4901,169 @@ function draw(ctx,l,c,m,ui={}){
  ctx.restore();
 }
 module.exports={initial,goal,count,valid,update,instruction,layout,draw,board};
+
+},
+"src/light-bend.js":function(require,module,exports){
+const LIMIT=12;
+function initial(l){return {angles:l.angles.slice(),history:[]};}
+// 光从月亮向右出发；斜镜和反斜镜交换横纵方向，镜子的两面都能反射。
+function ray(l,angles){
+ const path=[l.moonCell],seen=new Set();
+ let x=l.moonCell%l.cols,y=Math.floor(l.moonCell/l.cols),dx=1,dy=0;
+ for(;;){
+  x+=dx;y+=dy;
+  if(x<0||x>=l.cols||y<0||y>=l.rows)return {path,dx,dy,hit:false};
+  const cell=x+y*l.cols, key=cell+','+dx+','+dy;
+  if(seen.has(key)||cell===l.moonCell)return {path,dx,dy,hit:false};
+  seen.add(key);path.push(cell);
+  if(cell===l.starCell)return {path,dx,dy,hit:true};
+  const mirror=l.mirrors.indexOf(cell);
+  if(mirror>=0)[dx,dy]=angles[mirror]?[dy,dx]:[-dy,-dx];
+ }
+}
+function goal(){return 1;}
+function count(l,c){return ray(l,c.angles).hit?1:0;}
+function valid(l,c){
+ if(!c||Object.keys(c).length!==2||!Array.isArray(c.history)||c.history.length>LIMIT)return false;
+ let prev=null;
+ for(const row of [...c.history,c.angles]){
+  if(!Array.isArray(row)||row.length!==l.mirrors.length||!Array.from(row).every(a=>a===0||a===1))return false;
+  if(prev&&(ray(l,prev).hit||row.filter((a,i)=>a!==prev[i]).length!==1))return false;
+  prev=row;
+ }
+ return true;
+}
+function update(l,c,a){
+ if(!a||count(l,c))return c;
+ if(a.type==='reset')return c.history.length||c.angles.some((v,i)=>v!==l.angles[i])?initial(l):c;
+ if(a.type==='undo')return c.history.length?{angles:c.history[c.history.length-1],history:c.history.slice(0,-1)}:c;
+ if(a.type!=='tilt'||!Number.isInteger(a.index)||a.index<0||a.index>=l.mirrors.length)return c;
+ const angles=c.angles.slice();angles[a.index]^=1;
+ return {angles,history:[...c.history,c.angles].slice(-LIMIT)};
+}
+function instruction(l,c){
+ if(count(l,c))return '月光拐过弯，星星亮啦！';
+ return '点小镜子，看看月光往哪边拐。把光送到星星上。';
+}
+function layout(l){
+ const w=Math.min(155,680/l.cols),h=86;
+ const cells=Array.from({length:l.cols*l.rows},(_,i)=>({x:805+(i%l.cols-(l.cols-1)/2)*w,y:361+(Math.floor(i/l.cols)-(l.rows-1)/2)*h}));
+ const items=l.mirrors.map((cell,index)=>({index,x:cells[cell].x-54,y:cells[cell].y-41,w:108,h:82,action:{type:'tilt',index}}));
+ return {items,cells,targets:[],controls:[{x:560,y:507,w:201,h:76,index:100,label:'撤回一步',action:{type:'undo'}},{x:847,y:507,w:196,h:76,index:101,label:'重新照',action:{type:'reset'}}]};
+}
+function draw(ctx,l,c,m,ui={}){
+ const p=require('./paint'),{path,hit,dx,dy}=ray(l,c.angles),sky='#405470';
+ const event=ui.feedback?.events.slice().reverse().find(e=>e.kind==='mirrorGleam'&&c.angles[e.index]===e.angle);
+ const t=event&&!ui.still?Math.min(1,Math.max(0,event.progress)):1;
+ const moon=m.cells[l.moonCell],star=m.cells[l.starCell],end=m.cells[path[path.length-1]];
+ function stroke(a,b,color,width){
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();
+ }
+ ctx.save();
+ p.round(ctx,407,190,795,407,24,'#d6dcea');p.round(ctx,426,210,756,281,18,sky);
+ for(const r of m.cells)p.oval(ctx,r.x,r.y,3,3,'#7788a0');
+ for(const [color,width] of [['#bd9355',16],['#ffe39a',10],['#fff9cb',4]]){
+  for(let i=1;i<path.length;i++)stroke(m.cells[path[i-1]],m.cells[path[i]],color,width);
+  if(!hit)stroke(end,{x:end.x+dx*53,y:end.y+dy*36},color,width);
+ }
+ p.oval(ctx,moon.x,moon.y,31,31,sky);p.moon(ctx,moon.x,moon.y,27,sky);
+ if(hit)p.oval(ctx,star.x,star.y,36,36,'#cb9752');
+ p.star(ctx,star.x,star.y,29,hit?'#fff6aa':'#afc0d5');
+ m.items.forEach((r,i)=>{
+  const {x,y}=m.cells[l.mirrors[i]],lit=path.includes(l.mirrors[i]);
+  if(event&&event.index===i&&t<1){ctx.save();ctx.globalAlpha=1-t;p.oval(ctx,x,y,39+t*10,39+t*10,'#efffff');ctx.restore();}
+  p.oval(ctx,x,y,36,36,lit?'#ffdc85':'#a5b4ce');p.oval(ctx,x,y,31,31,'#365263');
+  const s=c.angles[i]?1:-1,a={x:x-21,y:y-s*21},b={x:x+21,y:y+s*21};
+  stroke(a,b,'#68b7cb',15);stroke(a,b,'#e6fbff',8);
+ });
+ if(hit)p.text(ctx,'星星接到月光啦',806,544,30,'#385578');
+ else for(const r of m.controls)p.button(ctx,r,r.label,25);
+ ctx.restore();
+}
+module.exports={initial,valid,count,goal,update,instruction,layout,draw,ray};
+
+},
+"src/cup-chase.js":function(require,module,exports){
+function initial(){return {step:-1,pick:null};}
+function goal(){return 1;}
+function starPosition(l,step){
+ let pos=l.starAt;
+ for(let i=0;i<step;i++){
+  const [a,b]=l.swaps[i];
+  if(pos===a)pos=b;else if(pos===b)pos=a;
+ }
+ return pos;
+}
+function valid(l,c){
+ return !!c&&Object.keys(c).length===2&&Number.isInteger(c.step)&&c.step>=-1&&c.step<=l.swaps.length&&
+   (c.pick===null||c.step===l.swaps.length&&Number.isInteger(c.pick)&&c.pick>=0&&c.pick<l.cups);
+}
+function count(l,c){return c.step===l.swaps.length&&c.pick===starPosition(l,c.step)?1:0;}
+function update(l,c,a){
+ if(!a||count(l,c))return c;
+ if(a.type==='again')return c.step<0?c:initial();
+ if(c.pick!==null)return c;
+ if(a.type==='cover'&&c.step===-1)return {step:0,pick:null};
+ if(a.type==='swap'&&c.step>=0&&c.step<l.swaps.length)return {step:c.step+1,pick:null};
+ if(a.type==='guess'&&c.step===l.swaps.length&&Number.isInteger(a.index)&&a.index>=0&&a.index<l.cups)
+   return {step:c.step,pick:a.index};
+ return c;
+}
+function instruction(l,c){
+ if(count(l,c))return '找到了，星星一直跟着这只杯子！';
+ if(c.step<0)return '记住星星在哪儿，准备好再盖上杯子。';
+ if(c.pick!==null)return '这只杯子里是空的。点再看一次，跟住藏星星的杯子。';
+ if(c.step<l.swaps.length)return '点换位置，看看藏星星的杯子去了哪里。';
+ return '星星现在藏在哪里？点一只杯子，打开看看。';
+}
+function layout(l){
+ const items=Array.from({length:l.cups},(_,i)=>({x:802+(i-(l.cups-1)/2)*227-85,y:290,w:170,h:151,index:i,action:{type:'guess',index:i}}));
+ const control=(x,index,label,type)=>({x,y:499,w:203,h:80,index,label,action:{type}});
+ return {items,controls:[control(466,100,'盖上杯子','cover'),control(704,101,'换位置','swap'),control(942,102,'再看一次','again')],targets:[]};
+}
+function draw(ctx,l,c,map,ui={}){
+ const p=require('./paint'),finished=count(l,c),ready=c.step===l.swaps.length,shown=c.step===-1;
+ const event=ui.feedback?.events.slice().reverse().find(e=>e.kind==='cupSwap'&&e.step===c.step);
+ const moving=!!(event&&c.step>0&&!ui.still&&c.pick===null&&event.progress<1);
+ const mid=i=>map.items[i].x+85,cy=366,ink='#45596a';
+ function cup(x,y){
+  ctx.save();ctx.translate(x,y);
+  p.oval(ctx,0,-35,41,8,'#368283');
+  ctx.beginPath();ctx.moveTo(-41,-35);ctx.lineTo(41,-35);ctx.lineTo(55,33);ctx.lineTo(-55,33);ctx.closePath();
+  ctx.fillStyle='#52a7a5';ctx.fill();
+  p.oval(ctx,0,-35,39,6,'#86c8bd');
+  p.round(ctx,-59,27,118,13,6,'#347575');
+  p.round(ctx,-36,-24,9,42,4,'#86c8bd');
+  p.oval(ctx,-11,-4,3,4,'#28585a');p.oval(ctx,11,-4,3,4,'#28585a');
+  ctx.beginPath();ctx.moveTo(-6,4);ctx.quadraticCurveTo(0,10,6,4);ctx.strokeStyle='#28585a';ctx.lineWidth=3;ctx.stroke();ctx.restore();
+ }
+ ctx.save();p.round(ctx,403,187,803,407,25,'#d9e7e3');
+ p.round(ctx,424,245,760,240,24,'#fff1d8');
+ const title=finished?'星星回来啦':shown?'看好星星':moving?'看着杯子走':c.pick!==null?'这里空空的':ready?'打开一只杯子':'准备换位置';
+ p.text(ctx,title,802,215,27,ink);
+ if(!shown&&!finished)for(let i=0;i<l.swaps.length;i++)p.oval(ctx,1048+i*33,216,10,10,i<c.step?'#528c7a':'#fff7db');
+ map.items.forEach((r,i)=>{
+  const x=mid(i);p.oval(ctx,x,402,75,14,ready&&!moving&&c.pick===null?'#ebc37d':'#d8c7a9');
+  if(shown&&i===l.starAt||finished&&i===c.pick){p.oval(ctx,x,394,33,30,'#e6a946');p.star(ctx,x,392,24,'#fff1a6');}
+ });
+ const [left,right]=moving?l.swaps[c.step-1]:[-1,-1];
+ const t=moving?(1-Math.cos(Math.PI*Math.min(1,Math.max(0,event.progress))))/2:0;
+ map.items.forEach((r,i)=>{
+  if(i===left||i===right)return;
+  cup(mid(i),shown||i===c.pick?cy-61:cy);
+ });
+ if(moving){
+  const x=mid(left),y=mid(right),arc=81*Math.sin(Math.PI*t);
+  cup(x+(y-x)*t,cy-arc);cup(y+(x-y)*t,cy+arc);
+ }
+ if(finished)p.text(ctx,'你跟住那只杯子啦！',802,536,30,ink);
+ else if(!moving)for(const r of map.controls){
+  const type=r.action.type;
+  if(type==='cover'?shown:type==='swap'?!shown&&!ready:!shown)p.button(ctx,r,r.label,25,type!=='again'||c.pick!==null);
+ }
+ ctx.restore();
+}
+module.exports={initial,goal,count,valid,update,instruction,layout,draw,starPosition};
 
 },
 "src/water-pour.js":function(require,module,exports){
@@ -5529,6 +5722,14 @@ const beads = require('./chapter-beads').beadsChapter(DAY_THEMES.length);
 DAY_THEMES.push(beads.theme);
 STATIONS.push(beads.stations);
 LEVELS.push(...beads.levels);
+const lights = require('./chapter-lights').lightsChapter(DAY_THEMES.length);
+DAY_THEMES.push(lights.theme);
+STATIONS.push(lights.stations);
+LEVELS.push(...lights.levels);
+const cups = require('./chapter-cups').cupsChapter(DAY_THEMES.length);
+DAY_THEMES.push(cups.theme);
+STATIONS.push(cups.stations);
+LEVELS.push(...cups.levels);
 const CHAPTER_COUNT = DAY_THEMES.length;
 module.exports={LEVELS,previousLevels,difficultyPreviousLevels,contentPreviousLevels,openingPreviousLevels,DAY_THEMES,STATIONS,SHAPES,COLORS,CATEGORY,shuffled,route,CHAPTER_COUNT};
 
@@ -7523,6 +7724,66 @@ function beadsChapter(day){
  return {theme,stations,levels:rounds.map((r,index)=>{const stationIndex=Math.floor(index/5);return {id:day*20+index+1,day,index,theme,stationIndex,station:stations[stationIndex],voice:r.type,...r};})};
 }
 module.exports={beadsChapter};
+
+},
+"src/chapter-lights.js":function(require,module,exports){
+function lightsChapter(day){
+ const theme='月光转镜台',stations=['月台上的第一道光','镜框修补铺','星光信号塔','夜航看台'];
+ const rounds=[
+  {type:'lightbend',voice:'light-bend',title:'月光往上拐',cols:3,rows:3,moonCell:3,starCell:1,mirrors:[4],angles:[1],brief:'光现在往下跑。点一下镜子，让光拐向上面的星星。'},
+  {type:'find',title:'找齐落进草里的月牙',target:'moon',items:['heart','moon','flower','moon','star','moon'],brief:'星星和花朵都留在原地，把散落的月牙找回来。'},
+  {type:'trace',title:'描出月台的弯栏杆',points:[[.12,.65],[.27,.37],[.5,.22],[.72,.36],[.88,.67]],brief:'从第一颗星开始，沿着栏杆上到高处，再回到另一端。'},
+  {type:'bridge',title:'修好去镜台的小桥',targets:['triangle','moon','circle'],items:['circle','triangle','moon'],brief:'桥上有圆、月牙和三角形的缺口。看着形状把桥板嵌进去。'},
+  {type:'rotate',title:'风吹歪了看台插画',icons:['lighthouse','duck','hat'],rotations:[1,2,3],brief:'观察灯塔的塔顶、小鸭的脑袋和帽檐，把歪掉的画都扶正。'},
+  {type:'memory',title:'镜盒里成双的小物',cards:['shell','moon','moon','shell'],brief:'先看看翻开的镜盒里藏了什么，分别找齐两枚贝壳和两弯月牙。'},
+  {type:'order',title:'挑三只大小不同的风筝',icon:'kite',sizes:[41+2*(10-5*6/18),41,41+(10-5*6/18)],brief:'三只风筝要依次飞过月亮。先点最小的，最后放最大的。'},
+  {type:'spot',title:'镜框上的两处小差别',left:['moon','leaf','heart','shell','hat','star'],right:['moon','leaf','fish','shell','kite','star'],differences:[2,4],brief:'两张镜框花纹图有两处变化，把它们一对一对找出来。'},
+  {type:'share',title:'分给巡夜伙伴的小点心',recipients:['rabbit','duck','bear'],needs:[2,1,2],gifts:['strawberry','strawberry','strawberry','strawberry','strawberry'],brief:'小伙伴需要的草莓不一样多。看盘子里的圆点，给每位分够。'},
+  {type:'lightbend',voice:'light-bend',title:'转两面镜送光到远端',cols:4,rows:3,moonCell:0,starCell:11,mirrors:[1,9],angles:[0,0],brief:'先让光往下跑到第二面小镜子，再想想怎样让它转向右边。'},
+  {type:'layers',voice:'fresh-layers',title:'叠一扇月下船影',elements:['leaf','moon','boat'],targetOrder:[1,2,0],brief:'叶子、小船和月牙互相遮住了哪些地方？按小样叠好。'},
+  {type:'printmask',voice:'studio-print',title:'印一面信号塔小旗',cols:2,rows:2,plates:[[0,3],[1,2],[0],[2,3]],targetCells:[0,1,2],brief:'印章不能盖到右下角。照小旗样子，让另外三格都有颜色。'},
+  {type:'pattern',voice:'pattern-gap',title:'镜台灯带缺了一格',cycle:['moon','shell','star'],series:['moon','shell','star','shell','star'],gapIndex:3,answer:'moon',choices:['star','moon','shell'],brief:'月牙、贝壳和星星轮流出现，看看中间少了哪一个。'},
+  {type:'framephoto',voice:'camera-frame',title:'拍下月亮和灯塔',cols:4,rows:3,frame:[2,1],startFrame:[1,0],rotatable:true,subjects:['duck','kite','star','leaf','heart','hat','fish','moon','rabbit','shell','boat','lighthouse'],wanted:['moon','lighthouse'],brief:'小灯塔在月亮下面，把相框竖过来，让两样都进照片。'},
+  {type:'puzzle',voice:'puzzle-challenge',title:'转镜台上的月轮画',picture:'moon-wheel',cols:3,rows:2,pieces:[3,5,0,2,1,4],referenceMode:'on-demand',guideOpacity:.12*(1-14/18),brief:'找出画面上圆弧的接缝，把散开的六块拼片变成月轮画。'},
+  {type:'hide',title:'看台上的哪件东西藏了',shown:['kite','lighthouse','hat','star'],hiddenIndex:0,choices:['moon','hat','kite'],brief:'先记住看台上的四件东西。准备好再藏起来，找找少了哪一样。'},
+  {type:'commands',voice:'fresh-commands',title:'绕开树把小镜送上台',cols:3,rows:3,start:8,end:0,blocked:[4,6],maxCommands:4,initialCommands:['up'],brief:'第一步已经朝上了。让小车再绕过树，把小镜送到星星旁。'},
+  {type:'sequence',title:'记住四下夜航信号',guidedSequence:false,colors:['green','yellow','blue','coral'],sequence:['yellow','green','yellow','coral'],brief:'看完伙伴闪出的信号，等它停下来，再照着按四下。'},
+  {type:'lightbend',voice:'light-bend',title:'月光绕过三道弯',cols:5,rows:3,moonCell:10,starCell:14,mirrors:[12,2,4],angles:[1,1,0],brief:'月牙和星星都在下面。观察光走到了哪面镜子，让光从上面绕一圈再照回来。'},
+  {type:'care',voice:'pillow',title:'月台小屋熄灯啦',animal:'rabbit',lampColor:'#cacadd',brief:'夜航信号送完了，帮小兔放枕头、盖好被子，再把小灯熄掉。'}
+ ];
+ return {theme,stations,levels:rounds.map((r,index)=>{const stationIndex=Math.floor(index/5);return {id:day*20+index+1,day,index,theme,stationIndex,station:stations[stationIndex],voice:r.type,...r};})};
+}
+module.exports={lightsChapter};
+
+},
+"src/chapter-cups.js":function(require,module,exports){
+function cupsChapter(day){
+ const theme='星星躲猫猫',stations=['星星魔术台','观众席','魔术道具屋','压轴小剧场'];
+ const rounds=[
+  {type:'cupchase',voice:'cup-chase',title:'两只杯子换个座',cups:2,starAt:0,swaps:[[0,1]],brief:'看清星星在哪只杯子下面，跟着它换一次位置。'},
+  {type:'find',title:'找齐魔术师的帽子',target:'hat',items:['rabbit','hat','shell','hat','heart','hat'],brief:'小兔藏进了哪几顶帽子？把帽子都找出来。'},
+  {type:'trace',title:'描出小兔的跳台',points:[[.10,.72],[.23,.36],[.44,.22],[.68,.48],[.86,.27]],brief:'从左边的亮星出发，先爬高，再往下滑，最后跳上小舞台。'},
+  {type:'sort',title:'收好换装台上的物品',categories:['toy','clothes'],items:[{icon:'hat',category:'clothes'},{icon:'block',category:'toy'},{icon:'shirt',category:'clothes'},{icon:'kite',category:'toy'}],brief:'帽子和衬衣放进衣物篮，积木和风筝去玩具篮。'},
+  {type:'bridge',title:'把桥板搭到观众席',targets:['heart','triangle','moon'],items:['moon','heart','triangle'],brief:'看清桥板的月牙、爱心和三角形，给观众补好过桥的路。'},
+  {type:'order',title:'舞台边的三只魔术帽',icon:'hat',sizes:[37+(10-5*5/18),37,37+2*(10-5*5/18)],brief:'表演用的三顶帽子，先拿最小的，再按大小排好。'},
+  {type:'memory',title:'配好双人票的暗号',cards:['rabbit','hat','hat','rabbit'],brief:'同伴的入场票藏着相同的暗号，翻开票找到两对。'},
+  {type:'rotate',title:'扶正三只倒立的玩偶',icons:['duck','rabbit','penguin'],rotations:[2,3,1],brief:'小鸭、小兔和企鹅各歪向哪边？看着上面的小图，转到头朝上。'},
+  {type:'spot',title:'幕布后的两处变化',left:['rabbit','kite','hat','apple','moon','heart'],right:['rabbit','tree','hat','apple','moon','star'],differences:[1,5],brief:'再拉开幕布，哪些图案和刚刚不一样了？找出变过的两处。'},
+  {type:'cupchase',voice:'cup-chase',title:'跟着星星换两次',cups:3,starAt:0,swaps:[[0,2],[1,2]],brief:'看着藏星星的杯子从旁边绕过，再跟它换一次位置。'},
+  {type:'printmask',voice:'studio-print',title:'印上小剧场的门票章',cols:2,rows:2,plates:[[0,3],[1,3],[2],[0,1]],targetCells:[0,2,3],brief:'右上角要留白，看看选哪两块印章能盖出门票上的图案。'},
+  {type:'layers',voice:'fresh-layers',title:'把小兔藏到魔术帽后',elements:['flower','rabbit','hat'],targetOrder:[1,2,0],brief:'看清小样里哪张在前面，先放最里面的，再把花和帽子叠上去。'},
+  {type:'pattern',voice:'pattern-gap',title:'补齐中间那枚帽徽',cycle:['rabbit','hat','star'],series:['rabbit','hat','rabbit','hat','star'],gapIndex:2,answer:'star',choices:['hat','star','rabbit'],brief:'小兔、帽子、星星轮流出现。看完两边再补上中间缺的那枚。'},
+  {type:'ribboncut',voice:'ribbon-cut',title:'裁好幕布的三根拉绳',units:8,orderLengths:[2,2,4],ribbonColor:'#a080b6',brief:'两边的小幕布用一样短的绳子，最后留一根长绳拉开大幕。'},
+  {type:'puzzle',voice:'puzzle-challenge',title:'拼出魔术师的星空幕布',picture:'moon-wheel',cols:3,rows:2,pieces:[1,5,4,3,0,2],referenceMode:'on-demand',guideOpacity:.12*(1-14/18),brief:'沿着摩天轮的圆圈拼出夜晚的舞台背景。看不清时点看完整图。'},
+  {type:'hide',title:'哪件道具被变走了',shown:['hat','rabbit','shell','strawberry'],hiddenIndex:2,choices:['shell','apple','hat'],brief:'记住四件小道具，手准备好再藏起来。哪一件不见了？'},
+  {type:'commands',voice:'fresh-commands',title:'绕过花园送演出服',cols:3,rows:3,start:8,end:0,blocked:[4,7],initialCommands:['up'],maxCommands:4,brief:'小车已经准备往上走，补好后面的方向，绕开树到达星星。'},
+  {type:'sequence',title:'记下谢幕的四次闪光',guidedSequence:false,colors:['coral','yellow','green','blue'],sequence:['yellow','blue','green','blue'],brief:'看清幕布上四下灯光，等它们熄灭后照原来的顺序点一遍。'},
+  {type:'cupchase',voice:'cup-chase',title:'星星也会停一停',cups:3,starAt:1,swaps:[[0,1],[1,2],[0,2]],brief:'有一次只有旁边的两只杯子在动。盯住藏星星的那只，最后揭开它。'},
+  {type:'care',voice:'pillow',title:'魔术小兔谢幕啦',animal:'rabbit',lampColor:'#e8cfbf',brief:'把小枕头和被子给小兔摆好，关灯让它睡个好觉。'}
+ ];
+ return {theme,stations,levels:rounds.map((r,index)=>{const stationIndex=Math.floor(index/5);return {id:day*20+1+index,day,index,theme,stationIndex,station:stations[stationIndex],voice:r.type,...r};})};
+}
+module.exports={cupsChapter};
 
 },
 "src/adventure-layout.js":function(require,module,exports){
@@ -9732,9 +9993,9 @@ module.exports={LEVELS,COLORS,initial,level,goal,progress,complete,reduce,restor
 "src/version.js":function(require,module,exports){
 // 由微信发布流程维护，版本说明随代码包一起交付。
 module.exports = {
-  "version": "8.1.26",
+  "version": "8.1.27",
   "notes": [
-    "新增萤灯开关屋与落珠拼画坊，共40关。接好电池和分线盒点亮小屋，选滑道把珠子落成小画。星星邮包现在可以拖到下一站。"
+    "新增月光转镜台和星星躲猫猫，共40关。转镜子把月光送到星星，跟着换位的杯子找星星。萤灯屋现在还能直接拖线接灯。"
   ]
 };
 
@@ -10015,6 +10276,8 @@ function createGame(platform) {
       drag: pointer && pointer.index != null ? pointer : null,
       torch: pointer&&pointer.torch?{x:pointer.x,y:pointer.y}:null,
       sievePreview:sievePeek(),
+      wireDrag:pointer&&pointer.wire!=null&&pointer.moved&&!pointer.leftCanvas?
+        {plug:pointer.wire,x:pointer.x,y:pointer.y,target:layout().ports.findIndex(r=>contains(r,pointer))}:null,
       postDrag:pointer?.post&&pointer.moved&&!pointer.leftCanvas?{x:pointer.x,y:pointer.y}:null,
       frogDrag:pointer&&pointer.frog!=null&&pointer.moved&&!pointer.leftCanvas?{from:pointer.frog,x:pointer.x,y:pointer.y}:null,
       slideDrag:pointer&&pointer.slide&&pointer.moved&&!pointer.leftCanvas?{...pointer.slide,dx:pointer.x-pointer.startX,dy:pointer.y-pointer.startY}:null,
@@ -10572,6 +10835,8 @@ function createGame(platform) {
         trailRejoin:false,
         brushLast: point,
         torch: ready&&!parentPanel&&scene()==='play'&&!model.isComplete(state)&&level().opening==='torch'&&contains(layout().board,point),
+        wire:ready&&!parentPanel&&scene()==='play'&&!model.isComplete(state)&&level().type==='lamptoggle'?
+          layout().plugs.find(r=>contains(r,point))?.index:null,
         post:ready&&!parentPanel&&scene()==='play'&&!model.isComplete(state)&&level().type==='starroute'&&contains(layout().items[currentChallenge().stops.slice(-1)[0]],point),
         frog:ready&&!parentPanel&&scene()==='play'&&!model.isComplete(state)&&level().type==='peghop'?pegHop.dragFrom(level(),currentChallenge(),layout().items,point):null,
         slide:ready&&!parentPanel&&scene()==='play'&&!model.isComplete(state)&&level().type==='windowslide'?windowSlide.dragStart(level(),currentChallenge(),layout().items,point):null,
@@ -10581,6 +10846,10 @@ function createGame(platform) {
         const rect=layout().filters.find(r=>contains(r,point));
         if(rect){pointer.sieve={rect,preview:shellSieve.preview(level(),currentChallenge(),rect.action.index)};draw();}
       }
+      // 换位过程中按下的手指，即使在动画结束后松开，也不能跳过下一步。
+      if(ready&&!parentPanel&&scene()==='play'&&level().type==='cupchase'&&
+         feedback.snapshot().events.some(e=>e.kind==='cupSwap')&&
+         pointer.tapArea?.action){clearPointer();return;}
       if (pointer.index !== null) feedback.removeIndex(pointer.index);
       if(pointer.packing){message='';messageUntil=0;draw();}
       if(pointer.brush)applyBrush(point,point);
@@ -10615,6 +10884,11 @@ function createGame(platform) {
       if(old.torch){if(contains(layout().board,point))applyTorch(old.brushLast||point,point);draw();return;}
       if(old.sieve){
         if(!old.leftCanvas&&contains(old.sieve.rect,point))click(point,old.audioStatus);
+        draw();return;
+      }
+      if(old.wire!=null&&old.moved){
+        const dest=layout().ports.find(r=>contains(r,point));
+        if(!old.leftCanvas&&dest)change({type:'challenge',action:{type:'wire',plug:old.wire,index:dest.action.index}});
         draw();return;
       }
       if(old.post && old.moved){
@@ -11137,7 +11411,7 @@ function chapterCard(ctx, s, r, i, open) {
   p.round(ctx, r.x, r.y, r.w, r.h, 24, current ? '#fff6db' : done ? '#e9f2e3' : '#e8edf5', current ? '#d8b66b' : done ? '#a9c5ad' : '#ced8e5');
   p.round(ctx, r.x + 12, r.y + 12, 65, 28, 14, current ? '#f3d68e' : done ? '#d2e4cb' : '#d8e2ef');
   p.text(ctx, `第${i + 1}组`, r.x + 44.5, r.y + 26, 17, ink);
-  icon(ctx, ['tree','boat','rocket','strawberry','penguin','flower','block','kite','moon','postbox','springdrop','flower','penguin','rabbit','block','circle','kite','star','boat','flower','leaf','block','moon','flower','springdrop','leaf','shell','heart','flower','springdrop','star','star','heart'][i] || 'star', r.x + r.w - 32, r.y + 28, 36);
+  icon(ctx, ['tree','boat','rocket','strawberry','penguin','flower','block','kite','moon','postbox','springdrop','flower','penguin','rabbit','block','circle','kite','star','boat','flower','leaf','block','moon','flower','springdrop','leaf','shell','heart','flower','springdrop','star','star','heart','star','moon'][i] || 'star', r.x + r.w - 32, r.y + 28, 36);
   p.text(ctx, DAY_THEMES[i], r.x + r.w / 2, r.y + 60, 22, ink);
   if (done) {
     p.text(ctx, '✓ 打卡 · 再玩', r.x + r.w / 2, r.y + 86, 18, '#3e6b58');
@@ -11305,7 +11579,8 @@ function drawScene(ctx, s, ui) {
     primaryButton(ctx, UI.next, ui.nextLabel||(l.index === 19 ? `和${hero.name}说晚安` : "下一关"), 28);
   } else {
     p.round(ctx, 274, 621, 916, 74, 31, p.C.cream);
-    p.text(ctx, ui.message || challenge.instruction(l, c), 698, 659, 25);
+    const swapping=l.type==='cupchase' && ui.feedback?.events.some(e=>e.kind==='cupSwap' && e.step===c.step);
+    p.text(ctx, swapping?'跟住藏星星的杯子，等它停下来。':ui.message || challenge.instruction(l, c), 698, 659, 25);
     p.speaker(ctx, 1144, 656, s.muted);
   }
 
@@ -11809,6 +12084,8 @@ function drawFresh(ctx,l,c,m,ui){
  if (l.type === 'starroute') return require('./star-route').draw(ctx,l,c,m,ui);
  if (l.type === 'lamptoggle') return require('./lamp-toggle').draw(ctx,l,c,m,ui);
  if (l.type === 'beaddrop') return require('./bead-drop').draw(ctx,l,c,m,ui);
+ if (l.type === 'lightbend') return require('./light-bend').draw(ctx,l,c,m,ui);
+ if (l.type === 'cupchase') return require('./cup-chase').draw(ctx,l,c,m,ui);
  if (l.type === 'pour') return require('./water-pour').draw(ctx,l,c,m,ui);
  if (l.type === 'mailrail') return require('./mailrail').draw(ctx,l,c,m,ui);
  const done=require('./fresh-play').complete(l,c);
@@ -12353,7 +12630,7 @@ module.exports={STORY_UI,layoutFor,hintTarget};
 "src/completion.js":function(require,module,exports){
 const p=require('./paint');
 const SETTLED_AT=3800;
-const FRESH={beaddrop:'珠画拼好啦！',lamptoggle:'小屋亮起来啦！',starroute:'星星送到啦！',colorbay:'水湾连起来啦！',flowerbeds:'花圃开花啦！',cakeflip:'点心摆好啦！',shellsieve:'贝壳筛好啦！',peghop:'青蛙跳到家啦！',bubblemerge:'泡泡长大啦！',geartrain:'花窗开啦！',moonmagnet:'小车到站啦！',windowslide:'橱窗排好啦！',seedsow:'种子播好啦！',paperfold:'花窗展开啦！',moonferry:'小伙伴到岸啦！',shadowstage:'影偶开演啦！',ribboncut:'彩带都剪好啦！',ringtower:'套环塔搭好啦！',domino:'骨牌接好啦！',framephoto:'合影拍好啦！',glide:'小企鹅停在星星上啦！',printmask:'花纹印好啦！',pour:'每杯水都刚刚好！',mailrail:'信送到小屋啦！',mirror:'镜子里的星星补齐啦！',gates:'小花喝到水啦！',packing:'行李都装好啦！',layers:'前后图案叠对啦！',commands:'小车按指令到家啦！',links:'两条风筝线都连好啦！',push:'礼物送到星星啦！'};
+const FRESH={cupchase:'找到小星星啦！',lightbend:'月光照到星星啦！',beaddrop:'珠画拼好啦！',lamptoggle:'小屋亮起来啦！',starroute:'星星送到啦！',colorbay:'水湾连起来啦！',flowerbeds:'花圃开花啦！',cakeflip:'点心摆好啦！',shellsieve:'贝壳筛好啦！',peghop:'青蛙跳到家啦！',bubblemerge:'泡泡长大啦！',geartrain:'花窗开啦！',moonmagnet:'小车到站啦！',windowslide:'橱窗排好啦！',seedsow:'种子播好啦！',paperfold:'花窗展开啦！',moonferry:'小伙伴到岸啦！',shadowstage:'影偶开演啦！',ribboncut:'彩带都剪好啦！',ringtower:'套环塔搭好啦！',domino:'骨牌接好啦！',framephoto:'合影拍好啦！',glide:'小企鹅停在星星上啦！',printmask:'花纹印好啦！',pour:'每杯水都刚刚好！',mailrail:'信送到小屋啦！',mirror:'镜子里的星星补齐啦！',gates:'小花喝到水啦！',packing:'行李都装好啦！',layers:'前后图案叠对啦！',commands:'小车按指令到家啦！',links:'两条风筝线都连好啦！',push:'礼物送到星星啦！'};
 const M={find:'目标都找齐啦！',bridge:'小桥铺好啦！',count:'数量选对啦！',sort:'物品都回家啦！',memory:'好朋友都配成对啦！',sequence:'彩灯顺序点对啦！',order:'队伍排好啦！',care:'伙伴睡着啦，轻轻说晚安。',maze:'找到回家的小路啦！',puzzle:'图画拼完整啦！',spot:'不同的地方全找到啦！',pattern:'你发现规律啦！',trace:'星星连起来啦！',clean:'小窗擦亮啦！',mix:'颜色调出来啦！',rotate:'小图案站起来啦！',share:'每位伙伴都分到啦！',balance:'两边一样重啦！',listen:'认出伙伴的声音啦！',hide:'找到藏起来的伙伴啦！',decorate:'喜欢的小灯选好啦！'};
 function presentation(l,elapsed,storyMode=false){
  if(!l||!Number.isFinite(elapsed)||elapsed<800||storyMode&&l.type==='care')return null;
@@ -12564,12 +12841,20 @@ function actionFeedback(l, before, after, action, layout, meta = {}) {
       if(!action.dragged)events.push({kind:'postRide',data:{from:before.stops[before.stops.length-1],to:action.index,length:after.stops.length},duration:430});
       sounds.push('place'); return {events,sounds};
     }
-    if (l.type === 'lamptoggle' && action.type==='socket' && after.sockets!==before.sockets && before.selected!=null) {
-      events.push({kind:'wireGlow',data:{plug:before.selected,socket:action.index},duration:430});
+    if (l.type === 'lamptoggle' && ['socket','wire'].includes(action.type) && after.sockets!==before.sockets) {
+      events.push({kind:'wireGlow',data:{plug:action.type==='wire'?action.plug:before.selected,socket:action.index},duration:430});
       sounds.push('place'); return {events,sounds};
     }
     if (l.type === 'beaddrop' && action.type==='drop' && after.drops.length>before.drops.length) {
       events.push({kind:'beadFall',data:{index:action.index,step:after.drops.length},duration:420});
+      sounds.push('place'); return {events,sounds};
+    }
+    if (l.type === 'lightbend' && action.type==='tilt' && before!==after) {
+      events.push({kind:'mirrorGleam',data:{index:action.index,angle:after.angles[action.index]},duration:350});
+      sounds.push('place'); return {events,sounds};
+    }
+    if (l.type === 'cupchase' && action.type==='swap' && after.step===before.step+1) {
+      events.push({kind:'cupSwap',data:{step:after.step},duration:1400});
       sounds.push('place'); return {events,sounds};
     }
     if (l.type === 'pour' && action.type === 'cup' && after.water !== before.water) {
@@ -13029,6 +13314,8 @@ TEXTS['color-bay']=["小铭，给小旗旁的水湾换个颜色，让旁边同�
 TEXTS['star-route']=["小铭，从小邮筒出发，把每条星星邮路都走一次，走过的路不能再走啦。"];
 TEXTS['lamp-toggle']=["小铭，把电线接到插座上，让电池的光沿着线走到每盏灯。"];
 TEXTS['bead-drop']=["小铭，看下一颗珠子，选一条滑道，让它落下去，拼成旁边的小画。"];
+TEXTS['light-bend']=["小铭，转一转小镜子，把月光送到星星上吧。"];
+TEXTS['cup-chase']=["小铭，看好星星藏在哪个杯子下面。杯子换位置了，找找星星跟着谁。"];
 TEXTS['spring-pour']=['先点有水的杯子，再点接水的杯子，让每杯的水面都碰到金线。'];
 TEXTS['post-rail']=['看信封上的图案，拨动岔道，把信送到一样图案的小屋。'];
 for(const [key,text]of Object.entries(require('./opening-levels').VOICES))TEXTS[key]=[text];
@@ -13868,4 +14155,4 @@ function createLandscapeView(canvas,win){
 }
 module.exports={createLandscapeView};
 
-}},mapping={"preview/entry.js":{"../src/experience":"src/experience.js","./platform-browser":"preview/platform-browser.js"},"src/experience.js":{"./adventure-model":"src/adventure-model.js","./adventure-data":"src/adventure-data.js","./adventure-layout":"src/adventure-layout.js","./adventure-draw":"src/adventure-draw.js","./model":"src/model.js","./game":"src/game.js","./levels":"src/levels.js","./challenges":"src/challenges.js","./story-model":"src/story-model.js","./heroes":"src/heroes.js","./layout":"src/layout.js","./parent-panel":"src/parent-panel.js","./feedback":"src/feedback.js","./voice-picker":"src/voice-picker.js","./artwork":"src/artwork.js","./art-manifest":"src/art-manifest.js","./calendar":"src/calendar.js","./detective-model":"src/detective-model.js","./detective-game":"src/detective-game.js"},"src/adventure-model.js":{"./adventure-data":"src/adventure-data.js","./calendar":"src/calendar.js","./challenges":"src/challenges.js","./levels":"src/levels.js"},"src/adventure-data.js":{},"src/calendar.js":{},"src/challenges.js":{"./fresh-play":"src/fresh-play.js","./variety-challenges":"src/variety-challenges.js"},"src/fresh-play.js":{"./stamp-print":"src/stamp-print.js","./ice-glide":"src/ice-glide.js","./frame-photo":"src/frame-photo.js","./domino-chain":"src/domino-chain.js","./ring-tower":"src/ring-tower.js","./ribbon-cut":"src/ribbon-cut.js","./shadow-stage":"src/shadow-stage.js","./moon-ferry":"src/moon-ferry.js","./paper-fold":"src/paper-fold.js","./seed-sow":"src/seed-sow.js","./window-slide":"src/window-slide.js","./moon-magnet":"src/moon-magnet.js","./gear-train":"src/gear-train.js","./bubble-merge":"src/bubble-merge.js","./peg-hop":"src/peg-hop.js","./shell-sieve":"src/shell-sieve.js","./cake-flip":"src/cake-flip.js","./flower-beds":"src/flower-beds.js","./color-bay":"src/color-bay.js","./star-route":"src/star-route.js","./lamp-toggle":"src/lamp-toggle.js","./bead-drop":"src/bead-drop.js","./water-pour":"src/water-pour.js","./mailrail":"src/mailrail.js"},"src/stamp-print.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/paint.js":{},"src/feedback-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./character-motion":"src/character-motion.js","./scene-art":"src/scene-art.js","./companion":"src/companion.js","./high-five":"src/high-five.js"},"src/icons.js":{"./paint":"src/paint.js","./artwork":"src/artwork.js"},"src/artwork.js":{"./art-manifest":"src/art-manifest.js"},"src/art-manifest.js":{},"src/character-motion.js":{"./high-five":"src/high-five.js"},"src/high-five.js":{"./paint":"src/paint.js"},"src/scene-art.js":{"./paint":"src/paint.js","./icons":"src/icons.js"},"src/companion.js":{"./character-motion":"src/character-motion.js","./high-five":"src/high-five.js"},"src/ice-glide.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/frame-photo.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/domino-chain.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/ring-tower.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/ribbon-cut.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/shadow-stage.js":{"./paint":"src/paint.js"},"src/moon-ferry.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/paper-fold.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/seed-sow.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/window-slide.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/moon-magnet.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/gear-train.js":{"./paint":"src/paint.js","./icons":"src/icons.js"},"src/bubble-merge.js":{"./paint":"src/paint.js"},"src/peg-hop.js":{"./paint":"src/paint.js"},"src/shell-sieve.js":{"./paint":"src/paint.js"},"src/cake-flip.js":{"./paint":"src/paint.js","./icons":"src/icons.js"},"src/flower-beds.js":{"./paint":"src/paint.js"},"src/color-bay.js":{"./paint":"src/paint.js"},"src/star-route.js":{"./paint":"src/paint.js"},"src/lamp-toggle.js":{"./paint":"src/paint.js"},"src/bead-drop.js":{"./paint":"src/paint.js"},"src/water-pour.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/mailrail.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/variety-challenges.js":{"./reasoning-rules":"src/reasoning-rules.js"},"src/reasoning-rules.js":{},"src/levels.js":{"./extra-chapters":"src/extra-chapters.js","./chapter-garden":"src/chapter-garden.js","./chapter-workshop":"src/chapter-workshop.js","./chapter-playgrounds":"src/chapter-playgrounds.js","./reasoning-levels":"src/reasoning-levels.js","./difficulty":"src/difficulty.js","./fresh-play":"src/fresh-play.js","./opening-levels":"src/opening-levels.js","./chapter-post":"src/chapter-post.js","./chapter-spring":"src/chapter-spring.js","./chapter-studio":"src/chapter-studio.js","./chapter-ice":"src/chapter-ice.js","./chapter-camera":"src/chapter-camera.js","./chapter-domino":"src/chapter-domino.js","./chapter-rings":"src/chapter-rings.js","./chapter-ribbons":"src/chapter-ribbons.js","./chapter-shadows":"src/chapter-shadows.js","./chapter-ferries":"src/chapter-ferries.js","./chapter-papers":"src/chapter-papers.js","./chapter-seeds":"src/chapter-seeds.js","./chapter-slides":"src/chapter-slides.js","./chapter-magnets":"src/chapter-magnets.js","./chapter-gears":"src/chapter-gears.js","./chapter-bubbles":"src/chapter-bubbles.js","./chapter-pond":"src/chapter-pond.js","./chapter-sieves":"src/chapter-sieves.js","./chapter-cakes":"src/chapter-cakes.js","./chapter-beds":"src/chapter-beds.js","./chapter-bays":"src/chapter-bays.js","./chapter-routes":"src/chapter-routes.js","./chapter-lamps":"src/chapter-lamps.js","./chapter-beads":"src/chapter-beads.js"},"src/extra-chapters.js":{},"src/chapter-garden.js":{},"src/chapter-workshop.js":{"./reasoning-levels":"src/reasoning-levels.js"},"src/reasoning-levels.js":{},"src/chapter-playgrounds.js":{"./reasoning-levels":"src/reasoning-levels.js"},"src/difficulty.js":{},"src/opening-levels.js":{},"src/chapter-post.js":{"./reasoning-levels":"src/reasoning-levels.js"},"src/chapter-spring.js":{},"src/chapter-studio.js":{},"src/chapter-ice.js":{},"src/chapter-camera.js":{},"src/chapter-domino.js":{},"src/chapter-rings.js":{},"src/chapter-ribbons.js":{},"src/chapter-shadows.js":{},"src/chapter-ferries.js":{},"src/chapter-papers.js":{},"src/chapter-seeds.js":{},"src/chapter-slides.js":{},"src/chapter-magnets.js":{},"src/chapter-gears.js":{},"src/chapter-bubbles.js":{},"src/chapter-pond.js":{},"src/chapter-sieves.js":{},"src/chapter-cakes.js":{},"src/chapter-beds.js":{},"src/chapter-bays.js":{},"src/chapter-routes.js":{},"src/chapter-lamps.js":{},"src/chapter-beads.js":{},"src/adventure-layout.js":{"./layout":"src/layout.js","./adventure-data":"src/adventure-data.js"},"src/layout.js":{"./levels":"src/levels.js"},"src/adventure-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./scene-art":"src/scene-art.js","./adventure-layout":"src/adventure-layout.js","./adventure-data":"src/adventure-data.js","./adventure-model":"src/adventure-model.js","./parent-panel":"src/parent-panel.js"},"src/parent-panel.js":{"./paint":"src/paint.js","./model":"src/model.js","./layout":"src/layout.js","./scene-art":"src/scene-art.js","./version":"src/version.js"},"src/model.js":{"./levels":"src/levels.js","./challenges":"src/challenges.js","./calendar":"src/calendar.js","./legacy-v2":"src/legacy-v2.js","./legacy-v3":"src/legacy-v3.js","./story-model":"src/story-model.js","./difficulty":"src/difficulty.js","./reasoning-rules":"src/reasoning-rules.js"},"src/legacy-v2.js":{},"src/legacy-v3.js":{},"src/story-model.js":{"./challenges":"src/challenges.js","./calendar":"src/calendar.js"},"src/version.js":{},"src/game.js":{"./model":"src/model.js","./challenges":"src/challenges.js","./calendar":"src/calendar.js","./layout":"src/layout.js","./challenge-layout":"src/challenge-layout.js","./draw":"src/draw.js","./parent-panel":"src/parent-panel.js","./character-motion":"src/character-motion.js","./feedback":"src/feedback.js","./heroes":"src/heroes.js","./artwork":"src/artwork.js","./art-manifest":"src/art-manifest.js","./voice-picker":"src/voice-picker.js","./variety-challenges":"src/variety-challenges.js","./fresh-play":"src/fresh-play.js","./window-slide":"src/window-slide.js","./peg-hop":"src/peg-hop.js","./shell-sieve":"src/shell-sieve.js","./opening-levels":"src/opening-levels.js","./reasoning-rules":"src/reasoning-rules.js","./variety-layout":"src/variety-layout.js","./story-model":"src/story-model.js","./story-layout":"src/story-layout.js","./completion":"src/completion.js","./companion":"src/companion.js"},"src/challenge-layout.js":{"./opening-levels":"src/opening-levels.js","./fresh-play":"src/fresh-play.js","./variety-challenges":"src/variety-challenges.js","./variety-layout":"src/variety-layout.js"},"src/variety-layout.js":{"./variety-challenges":"src/variety-challenges.js","./reasoning-rules":"src/reasoning-rules.js"},"src/draw.js":{"./layout":"src/layout.js","./model":"src/model.js","./challenges":"src/challenges.js","./levels":"src/levels.js","./icons":"src/icons.js","./challenge-draw":"src/challenge-draw.js","./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js","./character-motion":"src/character-motion.js","./parent-panel":"src/parent-panel.js","./scene-art":"src/scene-art.js","./heroes":"src/heroes.js","./story-draw":"src/story-draw.js","./story-layout":"src/story-layout.js","./completion":"src/completion.js","./difficulty":"src/difficulty.js"},"src/challenge-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./challenges":"src/challenges.js","./advanced-draw":"src/advanced-draw.js","./feedback-draw":"src/feedback-draw.js","./opening-draw":"src/opening-draw.js","./fresh-play":"src/fresh-play.js","./fresh-draw":"src/fresh-draw.js","./variety-challenges":"src/variety-challenges.js","./variety-draw":"src/variety-draw.js","./sequence-draw":"src/sequence-draw.js"},"src/advanced-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./scene-art":"src/scene-art.js","./feedback-draw":"src/feedback-draw.js","./challenges":"src/challenges.js"},"src/opening-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./advanced-draw":"src/advanced-draw.js"},"src/fresh-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./stamp-print":"src/stamp-print.js","./ice-glide":"src/ice-glide.js","./frame-photo":"src/frame-photo.js","./domino-chain":"src/domino-chain.js","./ring-tower":"src/ring-tower.js","./ribbon-cut":"src/ribbon-cut.js","./shadow-stage":"src/shadow-stage.js","./moon-ferry":"src/moon-ferry.js","./paper-fold":"src/paper-fold.js","./seed-sow":"src/seed-sow.js","./window-slide":"src/window-slide.js","./moon-magnet":"src/moon-magnet.js","./gear-train":"src/gear-train.js","./bubble-merge":"src/bubble-merge.js","./peg-hop":"src/peg-hop.js","./shell-sieve":"src/shell-sieve.js","./cake-flip":"src/cake-flip.js","./flower-beds":"src/flower-beds.js","./color-bay":"src/color-bay.js","./star-route":"src/star-route.js","./lamp-toggle":"src/lamp-toggle.js","./bead-drop":"src/bead-drop.js","./water-pour":"src/water-pour.js","./mailrail":"src/mailrail.js","./fresh-play":"src/fresh-play.js"},"src/variety-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./artwork":"src/artwork.js","./scene-art":"src/scene-art.js","./feedback-draw":"src/feedback-draw.js","./variety-challenges":"src/variety-challenges.js","./reasoning-draw":"src/reasoning-draw.js"},"src/reasoning-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./reasoning-rules":"src/reasoning-rules.js"},"src/sequence-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/heroes.js":{},"src/story-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./story-model":"src/story-model.js","./story-layout":"src/story-layout.js","./layout":"src/layout.js","./character-motion":"src/character-motion.js","./challenge-draw":"src/challenge-draw.js","./completion":"src/completion.js","./scene-art":"src/scene-art.js"},"src/story-layout.js":{"./challenges":"src/challenges.js"},"src/completion.js":{"./paint":"src/paint.js"},"src/feedback.js":{"./challenges":"src/challenges.js","./fresh-play":"src/fresh-play.js","./variety-challenges":"src/variety-challenges.js","./variety-feedback":"src/variety-feedback.js"},"src/variety-feedback.js":{"./variety-challenges":"src/variety-challenges.js","./reasoning-rules":"src/reasoning-rules.js"},"src/voice-picker.js":{"./voice-lines":"src/voice-lines.js"},"src/voice-lines.js":{"./levels":"src/levels.js","./adventure-data":"src/adventure-data.js","./detective-data":"src/detective-data.js","./fresh-play":"src/fresh-play.js","./opening-levels":"src/opening-levels.js","./heroes":"src/heroes.js"},"src/detective-data.js":{},"src/detective-model.js":{"./detective-data":"src/detective-data.js","./calendar":"src/calendar.js"},"src/detective-game.js":{"./detective-model":"src/detective-model.js","./detective-data":"src/detective-data.js","./detective-draw":"src/detective-draw.js","./layout":"src/layout.js","./heroes":"src/heroes.js","./artwork":"src/artwork.js","./art-manifest":"src/art-manifest.js","./feedback":"src/feedback.js","./voice-picker":"src/voice-picker.js"},"src/detective-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./layout":"src/layout.js","./scene-art":"src/scene-art.js","./detective-data":"src/detective-data.js","./detective-model":"src/detective-model.js"},"preview/platform-browser.js":{"../src/calendar":"src/calendar.js","./browser-audio":"preview/browser-audio.js","./browser-orientation":"preview/browser-orientation.js"},"preview/browser-audio.js":{"../src/feedback":"src/feedback.js","../src/voice-lines":"src/voice-lines.js"},"preview/browser-orientation.js":{}},cache={};function load(id){if(cache[id])return cache[id].exports;const module=cache[id]={exports:{}};modules[id](name=>load(mapping[id][name]),module,module.exports);return module.exports;}load("preview/entry.js");})();
+}},mapping={"preview/entry.js":{"../src/experience":"src/experience.js","./platform-browser":"preview/platform-browser.js"},"src/experience.js":{"./adventure-model":"src/adventure-model.js","./adventure-data":"src/adventure-data.js","./adventure-layout":"src/adventure-layout.js","./adventure-draw":"src/adventure-draw.js","./model":"src/model.js","./game":"src/game.js","./levels":"src/levels.js","./challenges":"src/challenges.js","./story-model":"src/story-model.js","./heroes":"src/heroes.js","./layout":"src/layout.js","./parent-panel":"src/parent-panel.js","./feedback":"src/feedback.js","./voice-picker":"src/voice-picker.js","./artwork":"src/artwork.js","./art-manifest":"src/art-manifest.js","./calendar":"src/calendar.js","./detective-model":"src/detective-model.js","./detective-game":"src/detective-game.js"},"src/adventure-model.js":{"./adventure-data":"src/adventure-data.js","./calendar":"src/calendar.js","./challenges":"src/challenges.js","./levels":"src/levels.js"},"src/adventure-data.js":{},"src/calendar.js":{},"src/challenges.js":{"./fresh-play":"src/fresh-play.js","./variety-challenges":"src/variety-challenges.js"},"src/fresh-play.js":{"./stamp-print":"src/stamp-print.js","./ice-glide":"src/ice-glide.js","./frame-photo":"src/frame-photo.js","./domino-chain":"src/domino-chain.js","./ring-tower":"src/ring-tower.js","./ribbon-cut":"src/ribbon-cut.js","./shadow-stage":"src/shadow-stage.js","./moon-ferry":"src/moon-ferry.js","./paper-fold":"src/paper-fold.js","./seed-sow":"src/seed-sow.js","./window-slide":"src/window-slide.js","./moon-magnet":"src/moon-magnet.js","./gear-train":"src/gear-train.js","./bubble-merge":"src/bubble-merge.js","./peg-hop":"src/peg-hop.js","./shell-sieve":"src/shell-sieve.js","./cake-flip":"src/cake-flip.js","./flower-beds":"src/flower-beds.js","./color-bay":"src/color-bay.js","./star-route":"src/star-route.js","./lamp-toggle":"src/lamp-toggle.js","./bead-drop":"src/bead-drop.js","./light-bend":"src/light-bend.js","./cup-chase":"src/cup-chase.js","./water-pour":"src/water-pour.js","./mailrail":"src/mailrail.js"},"src/stamp-print.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/paint.js":{},"src/feedback-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./character-motion":"src/character-motion.js","./scene-art":"src/scene-art.js","./companion":"src/companion.js","./high-five":"src/high-five.js"},"src/icons.js":{"./paint":"src/paint.js","./artwork":"src/artwork.js"},"src/artwork.js":{"./art-manifest":"src/art-manifest.js"},"src/art-manifest.js":{},"src/character-motion.js":{"./high-five":"src/high-five.js"},"src/high-five.js":{"./paint":"src/paint.js"},"src/scene-art.js":{"./paint":"src/paint.js","./icons":"src/icons.js"},"src/companion.js":{"./character-motion":"src/character-motion.js","./high-five":"src/high-five.js"},"src/ice-glide.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/frame-photo.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/domino-chain.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/ring-tower.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/ribbon-cut.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/shadow-stage.js":{"./paint":"src/paint.js"},"src/moon-ferry.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/paper-fold.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/seed-sow.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/window-slide.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/moon-magnet.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/gear-train.js":{"./paint":"src/paint.js","./icons":"src/icons.js"},"src/bubble-merge.js":{"./paint":"src/paint.js"},"src/peg-hop.js":{"./paint":"src/paint.js"},"src/shell-sieve.js":{"./paint":"src/paint.js"},"src/cake-flip.js":{"./paint":"src/paint.js","./icons":"src/icons.js"},"src/flower-beds.js":{"./paint":"src/paint.js"},"src/color-bay.js":{"./paint":"src/paint.js"},"src/star-route.js":{"./paint":"src/paint.js"},"src/lamp-toggle.js":{"./paint":"src/paint.js"},"src/bead-drop.js":{"./paint":"src/paint.js"},"src/light-bend.js":{"./paint":"src/paint.js"},"src/cup-chase.js":{"./paint":"src/paint.js"},"src/water-pour.js":{"./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js"},"src/mailrail.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/variety-challenges.js":{"./reasoning-rules":"src/reasoning-rules.js"},"src/reasoning-rules.js":{},"src/levels.js":{"./extra-chapters":"src/extra-chapters.js","./chapter-garden":"src/chapter-garden.js","./chapter-workshop":"src/chapter-workshop.js","./chapter-playgrounds":"src/chapter-playgrounds.js","./reasoning-levels":"src/reasoning-levels.js","./difficulty":"src/difficulty.js","./fresh-play":"src/fresh-play.js","./opening-levels":"src/opening-levels.js","./chapter-post":"src/chapter-post.js","./chapter-spring":"src/chapter-spring.js","./chapter-studio":"src/chapter-studio.js","./chapter-ice":"src/chapter-ice.js","./chapter-camera":"src/chapter-camera.js","./chapter-domino":"src/chapter-domino.js","./chapter-rings":"src/chapter-rings.js","./chapter-ribbons":"src/chapter-ribbons.js","./chapter-shadows":"src/chapter-shadows.js","./chapter-ferries":"src/chapter-ferries.js","./chapter-papers":"src/chapter-papers.js","./chapter-seeds":"src/chapter-seeds.js","./chapter-slides":"src/chapter-slides.js","./chapter-magnets":"src/chapter-magnets.js","./chapter-gears":"src/chapter-gears.js","./chapter-bubbles":"src/chapter-bubbles.js","./chapter-pond":"src/chapter-pond.js","./chapter-sieves":"src/chapter-sieves.js","./chapter-cakes":"src/chapter-cakes.js","./chapter-beds":"src/chapter-beds.js","./chapter-bays":"src/chapter-bays.js","./chapter-routes":"src/chapter-routes.js","./chapter-lamps":"src/chapter-lamps.js","./chapter-beads":"src/chapter-beads.js","./chapter-lights":"src/chapter-lights.js","./chapter-cups":"src/chapter-cups.js"},"src/extra-chapters.js":{},"src/chapter-garden.js":{},"src/chapter-workshop.js":{"./reasoning-levels":"src/reasoning-levels.js"},"src/reasoning-levels.js":{},"src/chapter-playgrounds.js":{"./reasoning-levels":"src/reasoning-levels.js"},"src/difficulty.js":{},"src/opening-levels.js":{},"src/chapter-post.js":{"./reasoning-levels":"src/reasoning-levels.js"},"src/chapter-spring.js":{},"src/chapter-studio.js":{},"src/chapter-ice.js":{},"src/chapter-camera.js":{},"src/chapter-domino.js":{},"src/chapter-rings.js":{},"src/chapter-ribbons.js":{},"src/chapter-shadows.js":{},"src/chapter-ferries.js":{},"src/chapter-papers.js":{},"src/chapter-seeds.js":{},"src/chapter-slides.js":{},"src/chapter-magnets.js":{},"src/chapter-gears.js":{},"src/chapter-bubbles.js":{},"src/chapter-pond.js":{},"src/chapter-sieves.js":{},"src/chapter-cakes.js":{},"src/chapter-beds.js":{},"src/chapter-bays.js":{},"src/chapter-routes.js":{},"src/chapter-lamps.js":{},"src/chapter-beads.js":{},"src/chapter-lights.js":{},"src/chapter-cups.js":{},"src/adventure-layout.js":{"./layout":"src/layout.js","./adventure-data":"src/adventure-data.js"},"src/layout.js":{"./levels":"src/levels.js"},"src/adventure-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./scene-art":"src/scene-art.js","./adventure-layout":"src/adventure-layout.js","./adventure-data":"src/adventure-data.js","./adventure-model":"src/adventure-model.js","./parent-panel":"src/parent-panel.js"},"src/parent-panel.js":{"./paint":"src/paint.js","./model":"src/model.js","./layout":"src/layout.js","./scene-art":"src/scene-art.js","./version":"src/version.js"},"src/model.js":{"./levels":"src/levels.js","./challenges":"src/challenges.js","./calendar":"src/calendar.js","./legacy-v2":"src/legacy-v2.js","./legacy-v3":"src/legacy-v3.js","./story-model":"src/story-model.js","./difficulty":"src/difficulty.js","./reasoning-rules":"src/reasoning-rules.js"},"src/legacy-v2.js":{},"src/legacy-v3.js":{},"src/story-model.js":{"./challenges":"src/challenges.js","./calendar":"src/calendar.js"},"src/version.js":{},"src/game.js":{"./model":"src/model.js","./challenges":"src/challenges.js","./calendar":"src/calendar.js","./layout":"src/layout.js","./challenge-layout":"src/challenge-layout.js","./draw":"src/draw.js","./parent-panel":"src/parent-panel.js","./character-motion":"src/character-motion.js","./feedback":"src/feedback.js","./heroes":"src/heroes.js","./artwork":"src/artwork.js","./art-manifest":"src/art-manifest.js","./voice-picker":"src/voice-picker.js","./variety-challenges":"src/variety-challenges.js","./fresh-play":"src/fresh-play.js","./window-slide":"src/window-slide.js","./peg-hop":"src/peg-hop.js","./shell-sieve":"src/shell-sieve.js","./opening-levels":"src/opening-levels.js","./reasoning-rules":"src/reasoning-rules.js","./variety-layout":"src/variety-layout.js","./story-model":"src/story-model.js","./story-layout":"src/story-layout.js","./completion":"src/completion.js","./companion":"src/companion.js"},"src/challenge-layout.js":{"./opening-levels":"src/opening-levels.js","./fresh-play":"src/fresh-play.js","./variety-challenges":"src/variety-challenges.js","./variety-layout":"src/variety-layout.js"},"src/variety-layout.js":{"./variety-challenges":"src/variety-challenges.js","./reasoning-rules":"src/reasoning-rules.js"},"src/draw.js":{"./layout":"src/layout.js","./model":"src/model.js","./challenges":"src/challenges.js","./levels":"src/levels.js","./icons":"src/icons.js","./challenge-draw":"src/challenge-draw.js","./paint":"src/paint.js","./feedback-draw":"src/feedback-draw.js","./character-motion":"src/character-motion.js","./parent-panel":"src/parent-panel.js","./scene-art":"src/scene-art.js","./heroes":"src/heroes.js","./story-draw":"src/story-draw.js","./story-layout":"src/story-layout.js","./completion":"src/completion.js","./difficulty":"src/difficulty.js"},"src/challenge-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./challenges":"src/challenges.js","./advanced-draw":"src/advanced-draw.js","./feedback-draw":"src/feedback-draw.js","./opening-draw":"src/opening-draw.js","./fresh-play":"src/fresh-play.js","./fresh-draw":"src/fresh-draw.js","./variety-challenges":"src/variety-challenges.js","./variety-draw":"src/variety-draw.js","./sequence-draw":"src/sequence-draw.js"},"src/advanced-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./scene-art":"src/scene-art.js","./feedback-draw":"src/feedback-draw.js","./challenges":"src/challenges.js"},"src/opening-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./advanced-draw":"src/advanced-draw.js"},"src/fresh-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./stamp-print":"src/stamp-print.js","./ice-glide":"src/ice-glide.js","./frame-photo":"src/frame-photo.js","./domino-chain":"src/domino-chain.js","./ring-tower":"src/ring-tower.js","./ribbon-cut":"src/ribbon-cut.js","./shadow-stage":"src/shadow-stage.js","./moon-ferry":"src/moon-ferry.js","./paper-fold":"src/paper-fold.js","./seed-sow":"src/seed-sow.js","./window-slide":"src/window-slide.js","./moon-magnet":"src/moon-magnet.js","./gear-train":"src/gear-train.js","./bubble-merge":"src/bubble-merge.js","./peg-hop":"src/peg-hop.js","./shell-sieve":"src/shell-sieve.js","./cake-flip":"src/cake-flip.js","./flower-beds":"src/flower-beds.js","./color-bay":"src/color-bay.js","./star-route":"src/star-route.js","./lamp-toggle":"src/lamp-toggle.js","./bead-drop":"src/bead-drop.js","./light-bend":"src/light-bend.js","./cup-chase":"src/cup-chase.js","./water-pour":"src/water-pour.js","./mailrail":"src/mailrail.js","./fresh-play":"src/fresh-play.js"},"src/variety-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./artwork":"src/artwork.js","./scene-art":"src/scene-art.js","./feedback-draw":"src/feedback-draw.js","./variety-challenges":"src/variety-challenges.js","./reasoning-draw":"src/reasoning-draw.js"},"src/reasoning-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./reasoning-rules":"src/reasoning-rules.js"},"src/sequence-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js"},"src/heroes.js":{},"src/story-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./story-model":"src/story-model.js","./story-layout":"src/story-layout.js","./layout":"src/layout.js","./character-motion":"src/character-motion.js","./challenge-draw":"src/challenge-draw.js","./completion":"src/completion.js","./scene-art":"src/scene-art.js"},"src/story-layout.js":{"./challenges":"src/challenges.js"},"src/completion.js":{"./paint":"src/paint.js"},"src/feedback.js":{"./challenges":"src/challenges.js","./fresh-play":"src/fresh-play.js","./variety-challenges":"src/variety-challenges.js","./variety-feedback":"src/variety-feedback.js"},"src/variety-feedback.js":{"./variety-challenges":"src/variety-challenges.js","./reasoning-rules":"src/reasoning-rules.js"},"src/voice-picker.js":{"./voice-lines":"src/voice-lines.js"},"src/voice-lines.js":{"./levels":"src/levels.js","./adventure-data":"src/adventure-data.js","./detective-data":"src/detective-data.js","./fresh-play":"src/fresh-play.js","./opening-levels":"src/opening-levels.js","./heroes":"src/heroes.js"},"src/detective-data.js":{},"src/detective-model.js":{"./detective-data":"src/detective-data.js","./calendar":"src/calendar.js"},"src/detective-game.js":{"./detective-model":"src/detective-model.js","./detective-data":"src/detective-data.js","./detective-draw":"src/detective-draw.js","./layout":"src/layout.js","./heroes":"src/heroes.js","./artwork":"src/artwork.js","./art-manifest":"src/art-manifest.js","./feedback":"src/feedback.js","./voice-picker":"src/voice-picker.js"},"src/detective-draw.js":{"./paint":"src/paint.js","./icons":"src/icons.js","./feedback-draw":"src/feedback-draw.js","./layout":"src/layout.js","./scene-art":"src/scene-art.js","./detective-data":"src/detective-data.js","./detective-model":"src/detective-model.js"},"preview/platform-browser.js":{"../src/calendar":"src/calendar.js","./browser-audio":"preview/browser-audio.js","./browser-orientation":"preview/browser-orientation.js"},"preview/browser-audio.js":{"../src/feedback":"src/feedback.js","../src/voice-lines":"src/voice-lines.js"},"preview/browser-orientation.js":{}},cache={};function load(id){if(cache[id])return cache[id].exports;const module=cache[id]={exports:{}};modules[id](name=>load(mapping[id][name]),module,module.exports);return module.exports;}load("preview/entry.js");})();
